@@ -6,7 +6,7 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 
 **Name** (from manifest): Sniff Test – Fake Review Checker for Google Maps
 
-**Summary** (from manifest, 132 characters max): Spot fake Google Maps reviews: copied text, one-review accounts, sudden surges. Runs in your browser; nothing is uploaded.
+**Summary** (from manifest, 132 characters max): Spot fake Google Maps reviews: copied text, one-review accounts, sudden surges. 10 free scans, then go unlimited.
 
 **Category:** Tools (or Shopping)
 
@@ -26,7 +26,9 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 >
 > You get a trust score out of 100, the star rating with the suspicious reviews taken out, and every review annotated. Suspicious reviews are also marked right on Google Maps, and one click jumps to any review on the page.
 >
-> Private by design: everything runs in your browser. No account, no API keys, no tracking, and nothing is uploaded. Sniff Test only reads the tab you click it on.
+> Sign in with Google and your first 10 scans are free, no card needed. After that, go unlimited (monthly or yearly, in USD or INR) or buy a pack of scans that never expires.
+>
+> Privacy first: Sniff Test only reads the tab you click it on, and only the reviews you choose to scan are sent for analysis. No ads, no tracking, and your browsing is never collected.
 >
 > Tip: sign in to Google in your browser. Google only shows a handful of reviews to signed-out visitors.
 >
@@ -49,11 +51,18 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 | `activeTab` | Reads the reviews on the Google Maps tab where the user clicks the extension's button, and only that tab. |
 | `scripting` | Injects the review reader into that tab after the click (no host permissions are requested). |
 | `sidePanel` | Shows the analysis report next to the page. |
-| `storage` | Saves the user's scan settings (number of reviews, sort order, marks on/off) locally. |
+| `storage` | Saves the user's sign-in session and scan settings (number of reviews, sort order, marks on/off) locally. |
+| `identity` | Runs "Sign in with Google" (chrome.identity.launchWebAuthFlow) so the user can have an account with free and paid scans. |
 
-**Remote code:** No, I am not using remote code. All JavaScript is bundled in the package.
+**Remote code:** No, I am not using remote code. All JavaScript is bundled in the package. (The extension calls our API with JSON; it never loads scripts.)
 
-**Data usage:** Leave every data-type box unticked. The extension processes the page's reviews locally to produce the report and does not collect or transmit any user data. Tick the three certifications (no selling, no unrelated use, no creditworthiness use).
+**Data usage:** tick these and describe them as below:
+- **Personally identifiable information:** the user's email address, from Google sign-in, used for the account, the scan allowance and purchases.
+- **Website content:** the public Google Maps reviews on the tab the user chooses to scan, sent to our server to produce the report. Review text isn't stored.
+
+Leave everything else unticked (no browsing history, location, health, financial or authentication data; payments happen on Razorpay's own pages). Tick the three certifications (no selling, no unrelated use, no creditworthiness use).
+
+**Payments disclosure:** the listing must say the extension has in-app purchases. Mention "10 free scans, then paid plans" in the description (done above).
 
 **Privacy policy URL:** https://sniff-test-nine.vercel.app/privacy
 

@@ -34,10 +34,13 @@ src/
     globals.css               design tokens (light + dark), paper grain, helpers
     icon.svg                  favicon
     privacy/page.tsx          privacy policy (site + extension)
+    thanks/page.tsx           where Razorpay sends buyers after a scan-pack payment
     api/
       audit/route.ts          POST: link check, streams progress + result
       config/route.ts         GET: is a server Apify key configured?
       apify/verify/route.ts   POST: validates a visitor's key against Apify
+      ext/*/route.ts          extension API: account, analyze, checkout, cancel
+      webhooks/razorpay/      Razorpay events → Pro and pack credits
   components/
     SniffTestApp.tsx          page shell, state machine, hero, progress, demo links
     SearchPanel.tsx           link / paste tabs, copy guide, demo tags
@@ -51,6 +54,9 @@ src/
     importers.ts              CSV / JSON / Apify export / Google Maps text parsers
     demo.ts                   seeded demo scenarios
     types.ts                  shared types
+    plans.ts                  prices, free scans, pack pricing (shared with the extension)
+    server/                   extension accounts: auth, store (Supabase / in-memory), Razorpay client, CORS
+supabase/schema.sql           accounts, scans, payment events, atomic consume_scan()
 extension/                    Chrome extension (see extension/README.md)
   manifest.json               MV3: activeTab, scripting, sidePanel, storage; no host permissions
   build.mjs                   esbuild + Tailwind CLI → extension/dist, optional Web Store zip
@@ -85,6 +91,17 @@ Request `{ "token": "apify_api_..." }` → returns `{ "ok": true, "username": ".
 
 ### `GET /api/config`
 Returns `{ "apify": boolean }`, which tells you whether a server-wide key exists. It never exposes the key.
+
+### Extension API (`/api/ext/*`)
+All calls need `Authorization: Bearer <Supabase access token>`. CORS is only allowed for `chrome-extension://` origins (or only `EXTENSION_IDS`). Setup and rules: [BILLING.md](BILLING.md).
+
+| Route | Does |
+|---|---|
+| `GET /api/ext/account` | Returns the account (free scans left, credits, Pro status). Creates it on first call |
+| `POST /api/ext/analyze` `{ place, reviews }` | Spends one scan, then returns `{ result, account }`. `402` when no scans are left |
+| `POST /api/ext/checkout` `{ kind, currency, scans? }` | Returns a Razorpay subscription or payment-link URL |
+| `POST /api/ext/cancel` | Stops Pro from renewing |
+| `POST /api/webhooks/razorpay` | Signed Razorpay events: turns Pro on/off, adds pack credits |
 
 ## Security notes
 - Short-link expansion follows redirects only for `maps.app.goo.gl`, `goo.gl` and `g.co`, and the final URL must be a Google Maps URL. This prevents the server being used to fetch arbitrary URLs.

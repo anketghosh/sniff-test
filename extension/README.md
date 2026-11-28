@@ -2,8 +2,9 @@
 
 Check the reviews of any Google Maps place without leaving the page. Open a place, click **Sniff Test** in the toolbar, and a side panel shows a trust score, the rating with the suspicious reviews taken out, and every review annotated. Suspicious reviews are marked right on Google Maps too.
 
-- **Free, with no keys or accounts.** It reads the reviews Google already shows you, so there's no scraper or third-party API to pay for.
-- **Private.** The analysis runs in your browser and nothing is uploaded ([privacy policy](https://sniff-test-nine.vercel.app/privacy)).
+- **10 free scans, then paid.** Users sign in with Google; after 10 scans they buy Pro (monthly or yearly, USD or INR) or a scan pack. See [docs/BILLING.md](../docs/BILLING.md).
+- **No scraper costs.** It reads the reviews Google already shows the user, so there's no third-party API to pay for.
+- **Private.** It only reads the tab you click it on; only the reviews you scan go to the server for analysis, never your browsing ([privacy policy](https://sniff-test-nine.vercel.app/privacy)).
 - **Same engine as the website.** The panel uses `src/lib/analysis.ts` and the report components from the site, so both always agree.
 
 ## Install (until it's on the Chrome Web Store)
@@ -42,7 +43,9 @@ side panel (panel.js) ◄── port: progress, reviews ── reader.js reads G
 | `src/messages.ts` | Message types between panel and reader |
 | `build.mjs` | esbuild + Tailwind CLI → `dist/`, optional zip |
 
-**Permissions:** `activeTab` + `scripting` (read the tab you clicked on, nothing else), `sidePanel`, `storage` (your scan settings). It has no host permissions, so it can't touch any site in the background.
+**Permissions:** `activeTab` + `scripting` (read the tab you clicked on, nothing else), `sidePanel`, `storage` (session and settings), `identity` (Google sign-in). It has no host permissions, so it can't touch any site in the background.
+
+**Accounts:** the panel signs in with Google through Supabase, sends the reviews it read to `/api/ext/analyze`, and the server spends one scan and returns the report. Payments open Razorpay in a new tab. Before building, copy `extension/.env.example` to `extension/.env` and fill in the Supabase URL and anon key. Full setup: [docs/BILLING.md](../docs/BILLING.md).
 
 **Dates:** Maps only shows relative dates ("3 months ago"), so spike detection works month by month for the past year instead of day by day.
 

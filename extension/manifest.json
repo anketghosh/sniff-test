@@ -3,7 +3,7 @@
   "name": "Sniff Test – Fake Review Checker for Google Maps",
   "short_name": "Sniff Test",
   "version": "1.0.0",
-  "description": "Spot fake Google Maps reviews: copied text, one-review accounts, sudden surges. Runs in your browser; nothing is uploaded.",
+  "description": "Spot fake Google Maps reviews: copied text, one-review accounts, sudden surges. 10 free scans, then go unlimited.",
   "homepage_url": "https://sniff-test-nine.vercel.app",
   "minimum_chrome_version": "116",
   "icons": {
@@ -25,7 +25,7 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
+  "permissions": ["activeTab", "scripting", "sidePanel", "storage", "identity"],
   "commands": {
     "_execute_action": {
       "suggested_key": { "default": "Alt+Shift+S" },

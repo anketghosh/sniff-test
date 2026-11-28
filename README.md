@@ -51,7 +51,7 @@ Try the built-in examples without any setup: `/?demo=botfarm`, `/?demo=bomb`, `/
 
 | Mode | Cost | What the user needs |
 |---|---|---|
-| **[Chrome extension](extension/README.md)** | Free | Open a place on Google Maps (signed in) and click the Sniff Test button. It reads the reviews on the page; nothing is uploaded |
+| **[Chrome extension](extension/README.md)** | 10 free scans, then Pro or scan packs ([billing](docs/BILLING.md)) | Sign in with Google, open a place on Google Maps and click the Sniff Test button. It reads the reviews on the page and the server scores them |
 | **Google Maps link** | [Apify](https://apify.com) free tier (about $5 credit a month, a few thousand reviews) | Their own free Apify key, added in the app, or one you set on the server |
 | **Paste or upload** | Free | Reviews copied from Google Maps (the app shows how), or a CSV/JSON file. Runs entirely in the browser |
 | **Demos** | Free | Nothing |
