@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { analyzeReviews } from '@/lib/analysis';
 import { DEMOS, type DemoKey, buildDemo } from '@/lib/demo';
@@ -9,7 +10,7 @@ import type { AuditEvent, AuditResult } from '@/lib/types';
 import { useApifyKey } from './ApifyKey';
 import { Results } from './Results';
 import { SearchPanel, type SearchRequest } from './SearchPanel';
-import { Squiggle, TrustMeter } from './ui';
+import { Logo, Squiggle, TrustMeter, Wordmark } from './ui';
 
 type Stage = 'resolving' | 'starting' | 'scraping' | 'analyzing';
 
@@ -199,39 +200,23 @@ export function SniffTestApp() {
           <span>
             <Wordmark /> · honest hints, not hard proof.
           </span>
-          <span className="font-hand text-lg">made for people who read reviews twice</span>
+          <span className="flex items-center gap-4">
+            <a
+              href="https://github.com/anketghosh/sniff-test/tree/main/extension#readme"
+              target="_blank"
+              rel="noreferrer"
+              className="underline-offset-4 hover:text-ink hover:underline"
+            >
+              Chrome extension
+            </a>
+            <Link href="/privacy" className="underline-offset-4 hover:text-ink hover:underline">
+              Privacy
+            </Link>
+            <span className="font-hand text-lg">made for people who read reviews twice</span>
+          </span>
         </div>
       </footer>
     </div>
-  );
-}
-
-/** A star being sniffed: three little scent lines drifting toward it. */
-function Logo() {
-  return (
-    <svg viewBox="0 0 36 36" className="h-9 w-9" aria-hidden>
-      <circle cx="18" cy="18" r="16" fill="var(--brand)" />
-      <path
-        d="M22 9.5 l2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"
-        fill="var(--brand-ink)"
-        strokeLinejoin="round"
-        stroke="var(--brand-ink)"
-        strokeWidth="1"
-      />
-      <g fill="none" stroke="var(--bad)" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M6.5 13.5 q2.2 -1.4 4.4 0" />
-        <path d="M5.5 18.2 q2.6 -1.6 5.2 0" />
-        <path d="M6.5 22.9 q2.2 -1.4 4.4 0" />
-      </g>
-    </svg>
-  );
-}
-
-function Wordmark({ className = '' }: { className?: string }) {
-  return (
-    <span className={`font-display font-semibold text-ink ${className}`}>
-      sniff<span className="text-bad italic">test</span>
-    </span>
   );
 }
 

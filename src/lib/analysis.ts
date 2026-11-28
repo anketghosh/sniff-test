@@ -3,7 +3,7 @@
 // Four checks, each scored 0-100 (higher = more trustworthy), combined with fixed weights:
 //   Content  35%  near-duplicate wording (TF-IDF cosine) and generic template text
 //   Profiles 25%  share of reviewers whose account has only one or very few reviews
-//   Timing   20%  bursts of reviews in a single day/week (Z-score on review counts)
+//   Timing   20%  bursts of reviews in a single day/week (Z-score on review counts), or month for relative dates
 //   Ratings  20%  polarised 1★/5★ distributions and implausibly perfect ratings
 // A check whose data is missing (e.g. no exact dates) is skipped and the weights renormalised.
 
@@ -18,6 +18,7 @@ import type {
   ReviewFlag,
   Severity,
   TimelineBucket,
+  TimelineUnit,
   Verdict,
 } from './types';
 
@@ -139,6 +140,13 @@ function formatDay(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+// "on 8 Oct 2026", "in the week of 8 Oct 2026", or "around Oct 2026" for approximate month buckets
+function describeBucket(start: string, unit: TimelineUnit) {
+  if (unit === 'month')
+    return `around ${new Date(Date.parse(start) + 15 * DAY).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`;
+  return `${unit === 'day' ? 'on' : 'in the week of'} ${formatDay(start)}`;
+}
+
 function mean(values: number[]) {
   return values.length ? values.reduce((s, v) => s + v, 0) / values.length : null;
 }
@@ -205,23 +213,31 @@ export function analyzeReviews(rawReviews: Review[], place: PlaceInfo, source: A
   });
 
   // --- Timing: bursts ---
-  const exact = reviews
-    .map((r, i) => ({ i, t: r.date && r.datePrecision === 'exact' ? Date.parse(r.date) : NaN }))
-    .filter((x) => !Number.isNaN(x.t));
+  // Exact dates are bucketed per day or week. Without them, Google's relative dates ("3 months ago")
+  // still place a review in the right month, so the past year is bucketed per month instead.
+  const now = Date.now();
+  const datedAs = (precision: Review['datePrecision']) =>
+    reviews.map((r, i) => ({ i, t: r.date && r.datePrecision === precision ? Date.parse(r.date) : NaN })).filter((x) => !Number.isNaN(x.t));
+  const exact = datedAs('exact');
+  const approx = datedAs('approx').filter((x) => now - x.t < 365 * DAY);
+  const exactUsable = exact.length >= 15 && exact.length / Math.max(n, 1) >= 0.6;
+  const useApprox = !exactUsable && approx.length >= 30;
+  const timingUsable = exactUsable || useApprox;
+  const dated = useApprox ? approx : exact;
   let timeline: AuditResult['timeline'] = null;
   let burstReviewCount = 0;
-  let biggestBurst: { start: string; count: number; usual: number; unit: 'day' | 'week' } | null = null;
-  const timingUsable = exact.length >= 15 && exact.length / Math.max(n, 1) >= 0.6;
-  if (exact.length >= 2) {
-    const minT = Math.min(...exact.map((x) => x.t));
-    const maxT = Math.max(...exact.map((x) => x.t));
-    const unit: 'day' | 'week' = maxT - minT <= 180 * DAY ? 'day' : 'week';
-    const size = unit === 'day' ? DAY : 7 * DAY;
-    const origin = Math.floor(minT / DAY) * DAY;
+  let biggestBurst: { start: string; count: number; usual: number; unit: TimelineUnit } | null = null;
+  if (dated.length >= 2) {
+    const minT = Math.min(...dated.map((x) => x.t));
+    const maxT = Math.max(...dated.map((x) => x.t));
+    const unit: TimelineUnit = useApprox ? 'month' : maxT - minT <= 180 * DAY ? 'day' : 'week';
+    const size = unit === 'month' ? 30 * DAY : unit === 'week' ? 7 * DAY : DAY;
+    // Month buckets count back from today, so "2 months ago" always lands in the same bucket.
+    const origin = unit === 'month' ? now - (Math.floor((now - minT) / size) + 1) * size : Math.floor(minT / DAY) * DAY;
     const bucketCount = Math.floor((maxT - origin) / size) + 1;
     const counts = new Array<number>(bucketCount).fill(0);
     const members: number[][] = counts.map(() => []);
-    for (const { i, t } of exact) {
+    for (const { i, t } of dated) {
       const b = Math.floor((t - origin) / size);
       counts[b]++;
       members[b].push(i);
@@ -230,7 +246,10 @@ export function analyzeReviews(rawReviews: Review[], place: PlaceInfo, source: A
     const sd = Math.sqrt(counts.reduce((s, c) => s + (c - mu) ** 2, 0) / bucketCount);
     const buckets: TimelineBucket[] = counts.map((c, b) => {
       const z = sd > 0 ? (c - mu) / sd : 0;
-      const burst = timingUsable && bucketCount >= 5 && c >= Math.max(6, 5 * mu) && z >= 3.5;
+      // Fewer, coarser month buckets cap how high z can go, so that rule is looser.
+      const burst =
+        timingUsable &&
+        (unit === 'month' ? bucketCount >= 6 && c >= Math.max(8, 3 * mu) && z >= 2.5 : bucketCount >= 5 && c >= Math.max(6, 5 * mu) && z >= 3.5);
       return { start: new Date(origin + b * size).toISOString(), count: c, burst };
     });
     buckets.forEach((bk, b) => {
@@ -240,7 +259,7 @@ export function analyzeReviews(rawReviews: Review[], place: PlaceInfo, source: A
         biggestBurst = { start: bk.start, count: bk.count, usual: mu, unit };
       for (const i of members[b]) {
         if (isExtreme(reviews[i].rating))
-          addFlag(i, 'burst', `Posted during an unusual spike (${bk.count} reviews ${unit === 'day' ? 'on' : 'in the week of'} ${formatDay(bk.start)})`);
+          addFlag(i, 'burst', `Posted during an unusual spike (${bk.count} reviews ${describeBucket(bk.start, unit)})`);
       }
     });
     timeline = { unit, buckets };
@@ -272,7 +291,7 @@ export function analyzeReviews(rawReviews: Review[], place: PlaceInfo, source: A
     profileScore = clamp(100 - penalty);
   }
 
-  const timingScore = timingUsable ? clamp(100 - (burstReviewCount / exact.length) * 160) : null;
+  const timingScore = timingUsable ? clamp(100 - (burstReviewCount / dated.length) * 160) : null;
 
   const starCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Record<1 | 2 | 3 | 4 | 5, number>;
   const rated = reviews.filter((r) => r.rating !== null) as (Review & { rating: number })[];
@@ -326,7 +345,12 @@ export function analyzeReviews(rawReviews: Review[], place: PlaceInfo, source: A
       description: 'Detects sudden spikes where many reviews arrive on the same day or week.',
       weight: 0.2,
       score: timingScore,
-      note: timingScore === null ? (exact.length ? 'Too few dated reviews' : 'Needs exact review dates') : burstReviewCount ? `${burstReviewCount} reviews in spikes` : 'No unusual spikes',
+      note:
+        timingScore === null
+          ? exact.length || approx.length
+            ? 'Too few dated reviews'
+            : 'Needs review dates'
+          : `${burstReviewCount ? `${burstReviewCount} reviews in spikes` : 'No unusual spikes'}${useApprox ? ' (by month, dates are approximate)' : ''}`,
     },
     {
       key: 'ratings',
@@ -373,11 +397,13 @@ export function analyzeReviews(rawReviews: Review[], place: PlaceInfo, source: A
     else push('good', 'Most reviewers have a real review history', 'Reviewers here typically have written reviews for other places too.');
   }
   if (biggestBurst) {
-    const b = biggestBurst as { start: string; count: number; usual: number; unit: 'day' | 'week' };
+    const b = biggestBurst as { start: string; count: number; usual: number; unit: TimelineUnit };
     push(
       'bad',
-      `Spike of ${b.count} reviews ${b.unit === 'day' ? 'on' : 'in the week of'} ${formatDay(b.start)}`,
-      `That is about ${Math.max(2, Math.round(b.count / Math.max(b.usual, 0.1)))}× the usual rate (≈${round1(b.usual)} per ${b.unit}). Sudden waves often come from paid review campaigns or review-bombing.`,
+      `Spike of ${b.count} reviews ${describeBucket(b.start, b.unit)}`,
+      `That is about ${Math.max(2, Math.round(b.count / Math.max(b.usual, 0.1)))}× the usual rate (≈${round1(b.usual)} per ${b.unit}). Sudden waves often come from paid review campaigns or review-bombing.${
+        b.unit === 'month' ? ' Google only shows approximate dates, so the month is a rough guide.' : ''
+      }`,
     );
   } else if (timingScore !== null) {
     push('good', 'Reviews arrive at a steady pace', 'No sudden waves of reviews were found in the analysed period.');
@@ -404,9 +430,11 @@ export function analyzeReviews(rawReviews: Review[], place: PlaceInfo, source: A
     push(
       'info',
       'Posting pattern not checked',
-      exact.length === 0
-        ? 'This source does not include exact review dates, so spikes could not be detected.'
-        : `Only ${exact.length} reviews have exact dates; at least 15 are needed to spot spikes reliably.`,
+      exact.length === 0 && approx.length === 0
+        ? 'This source does not include review dates, so spikes could not be detected.'
+        : exact.length === 0
+          ? `Only ${approx.length} reviews from the past year have dates; at least 30 are needed to spot spikes reliably.`
+          : `Only ${exact.length} reviews have exact dates; at least 15 are needed to spot spikes reliably.`,
     );
 
   const order: Record<Severity, number> = { bad: 0, warn: 1, info: 2, good: 3 };

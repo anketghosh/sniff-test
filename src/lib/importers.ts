@@ -296,7 +296,7 @@ export function importReviews(content: string, placeName = 'Imported reviews'): 
   if (fromMaps.length >= 2) {
     if (fromMaps.every((r) => r.rating === null))
       warnings.push('Text copied from Google Maps does not include star ratings, so rating checks were skipped. Use the link tab or a CSV for full results.');
-    warnings.push('Dates copied from Google Maps are approximate ("3 months ago"), so spike detection was skipped.');
+    warnings.push('Dates copied from Google Maps are approximate ("3 months ago"), so spikes can only be checked month by month.');
     return { format: 'maps-text', place: emptyPlace(placeName), reviews: fromMaps, warnings };
   }
 

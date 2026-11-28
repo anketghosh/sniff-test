@@ -30,7 +30,7 @@ Sniff Test reads the most recent reviews of any place on Google Maps and looks f
 |---|---|---|
 | 01 | **Copy-paste praise** | Reviews with near-identical wording (TF-IDF cosine similarity) and short, generic template text |
 | 02 | **One-hit accounts** | Reviewers who have only ever written a single review |
-| 03 | **Sudden surges** | Days where reviews spike far above normal (Z-score on daily counts) |
+| 03 | **Sudden surges** | Days (or months, with Google's relative dates) where reviews spike far above normal (Z-score on counts) |
 | 04 | **Too-perfect ratings** | Polarised 1★/5★ splits, near-100% 5★, and how far flagged reviews move the average |
 
 You get a **trust score** (0–100), Google's rating next to the rating **without the suspicious reviews**, and every review annotated with the reason it was flagged.
@@ -47,10 +47,11 @@ You get a **trust score** (0–100), Google's rating next to the rating **withou
 
 Try the built-in examples without any setup: `/?demo=botfarm`, `/?demo=bomb`, `/?demo=polarised`, `/?demo=organic`.
 
-## Three ways to bring reviews in
+## Four ways to bring reviews in
 
 | Mode | Cost | What the user needs |
 |---|---|---|
+| **[Chrome extension](extension/README.md)** | Free | Open a place on Google Maps (signed in) and click the Sniff Test button. It reads the reviews on the page; nothing is uploaded |
 | **Google Maps link** | [Apify](https://apify.com) free tier (about $5 credit a month, a few thousand reviews) | Their own free Apify key, added in the app, or one you set on the server |
 | **Paste or upload** | Free | Reviews copied from Google Maps (the app shows how), or a CSV/JSON file. Runs entirely in the browser |
 | **Demos** | Free | Nothing |
@@ -91,8 +92,9 @@ Full guide, including custom domains, the optional server key and the Docker/Ren
 
 ```
 Google Maps link ──► /api/audit ──► Apify scraper ──► reviews ──┐
-Pasted text / CSV / JSON ──► importers (in browser) ────────────┼──► analysis engine ──► report
-Demo scenario ──► seeded generator (in browser) ────────────────┘
+Pasted text / CSV / JSON ──► importers (in browser) ────────────┤
+Demo scenario ──► seeded generator (in browser) ────────────────┼──► analysis engine ──► report
+Chrome extension ──► reader in the Maps tab ──► side panel ─────┘
 ```
 
 - **[docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md)**: the scoring method in plain language, with every threshold.
@@ -109,6 +111,8 @@ The whole engine is plain TypeScript in [`src/lib/analysis.ts`](src/lib/analysis
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no emit |
+| `npm run build:extension` | Build the Chrome extension into `extension/dist` |
+| `npm run zip:extension` | Build it and write the Web Store zip |
 
 ## Compliance & limitations
 

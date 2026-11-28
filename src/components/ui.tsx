@@ -58,6 +58,35 @@ export function Stars({ value, size = 14 }: { value: number | null; size?: numbe
   );
 }
 
+/** A star being sniffed: three little scent lines drifting toward it. */
+export function Logo({ className = 'h-9 w-9' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" className={className} aria-hidden>
+      <circle cx="18" cy="18" r="16" fill="var(--brand)" />
+      <path
+        d="M22 9.5 l2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"
+        fill="var(--brand-ink)"
+        strokeLinejoin="round"
+        stroke="var(--brand-ink)"
+        strokeWidth="1"
+      />
+      <g fill="none" stroke="var(--bad)" strokeWidth="1.8" strokeLinecap="round">
+        <path d="M6.5 13.5 q2.2 -1.4 4.4 0" />
+        <path d="M5.5 18.2 q2.6 -1.6 5.2 0" />
+        <path d="M6.5 22.9 q2.2 -1.4 4.4 0" />
+      </g>
+    </svg>
+  );
+}
+
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`font-display font-semibold text-ink ${className}`}>
+      sniff<span className="text-bad italic">test</span>
+    </span>
+  );
+}
+
 /** Hand-drawn underline that "draws itself" in. */
 export function Squiggle({ className = '', color = 'var(--bad)' }: { className?: string; color?: string }) {
   return (
@@ -103,7 +132,14 @@ export function TrustMeter({ score, size = 240 }: { score: number; size?: number
   };
   const angle = -90 + (score / 100) * 180;
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width={size} height={(size * h) / w} role="img" aria-label={`Trust score ${score} out of 100`}>
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      width={size}
+      height={(size * h) / w}
+      style={{ maxWidth: '100%', height: 'auto' }}
+      role="img"
+      aria-label={`Trust score ${score} out of 100`}
+    >
       <path d={arc(0, 100)} fill="none" stroke="var(--surface-2)" strokeWidth="22" strokeLinecap="round" />
       <path d={arc(1.5, 58.5)} fill="none" stroke="var(--bad)" strokeWidth="14" strokeLinecap="round" opacity="0.85" />
       <path d={arc(61.5, 78.5)} fill="none" stroke="var(--warn)" strokeWidth="14" strokeLinecap="round" opacity="0.85" />

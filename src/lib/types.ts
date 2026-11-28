@@ -66,8 +66,11 @@ export interface TimelineBucket {
 
 export type Verdict = 'trustworthy' | 'mixed' | 'risky';
 
+// 'month' buckets come from relative dates ("3 months ago") and are approximate
+export type TimelineUnit = 'day' | 'week' | 'month';
+
 export interface AuditResult {
-  source: 'apify' | 'import' | 'demo';
+  source: 'apify' | 'import' | 'demo' | 'extension';
   place: PlaceInfo;
   analyzedAt: string;
   sampleSize: number;
@@ -78,7 +81,7 @@ export interface AuditResult {
   pillars: Pillar[];
   insights: Insight[];
   starCounts: Record<1 | 2 | 3 | 4 | 5, number>;
-  timeline: { unit: 'day' | 'week'; buckets: TimelineBucket[] } | null;
+  timeline: { unit: TimelineUnit; buckets: TimelineBucket[] } | null;
   flagCounts: Record<FlagKey, number>;
   flaggedCount: number;
   reviews: AnalyzedReview[]; // sorted most suspicious first

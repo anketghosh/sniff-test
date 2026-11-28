@@ -25,3 +25,8 @@ jobs:
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+      - run: npm run zip:extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sniff-test-extension
+          path: extension/sniff-test-*.zip

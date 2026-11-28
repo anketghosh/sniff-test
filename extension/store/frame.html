@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+  Store screenshot frame: the real side panel (dist/panel.html in preview mode) beside a headline.
+  Open as file:///…/extension/store/frame.html?view=done&demo=botfarm&h=Headline&s=Subline at 1280×800,
+  or ?promo=1 at 440×280 for the small promo tile. Build the extension first.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../dist/panel.css" />
+    <style>
+      body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+      .wrap { display: grid; grid-template-columns: 1fr 420px; gap: 72px; align-items: center; height: 100%; padding: 0 96px; box-sizing: border-box; }
+      .panel { height: 720px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgb(80 60 30 / 0.45), 0 2px 0 rgb(80 60 30 / 0.06); background: var(--canvas); }
+      iframe { width: 100%; height: 100%; border: 0; display: block; }
+      body.promo { width: 440px; height: 280px; }
+      .promo .wrap { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 36px; gap: 0; }
+    </style>
+  </head>
+  <body class="font-sans">
+    <div class="wrap">
+      <div id="copy">
+        <div class="flex items-center gap-3">
+          <svg viewBox="0 0 36 36" class="h-12 w-12" aria-hidden="true">
+            <circle cx="18" cy="18" r="16" fill="var(--brand)" />
+            <path d="M22 9.5 l2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z" fill="var(--brand-ink)" stroke="var(--brand-ink)" stroke-width="1" stroke-linejoin="round" />
+            <g fill="none" stroke="var(--bad)" stroke-width="1.8" stroke-linecap="round">
+              <path d="M6.5 13.5 q2.2 -1.4 4.4 0" /><path d="M5.5 18.2 q2.6 -1.6 5.2 0" /><path d="M6.5 22.9 q2.2 -1.4 4.4 0" />
+            </g>
+          </svg>
+          <span class="font-display text-4xl font-semibold">sniff<span class="text-bad italic">test</span></span>
+        </div>
+        <h1 id="h" class="font-display mt-10 text-6xl leading-[1.05] font-semibold"></h1>
+        <p id="s" class="mt-6 max-w-lg text-2xl leading-relaxed text-muted"></p>
+        <p class="font-hand mt-10 text-3xl text-muted">runs in your browser · nothing uploaded</p>
+      </div>
+      <div class="panel" id="panel"><iframe id="frame" title="Sniff Test side panel"></iframe></div>
+    </div>
+    <script>
+      const q = new URLSearchParams(location.search);
+      if (q.get('promo')) {
+        document.body.classList.add('promo');
+        document.getElementById('panel').remove();
+        document.getElementById('h').className = 'font-display mt-5 text-4xl leading-tight font-semibold';
+        document.getElementById('h').innerHTML = 'Do the reviews pass the <span class="text-bad italic">sniff test</span>?';
+        document.querySelector('#copy > p.font-hand').className = 'font-hand mt-3 text-xl text-muted';
+        document.getElementById('s').remove();
+      } else {
+        document.getElementById('h').textContent = q.get('h') ?? '';
+        document.getElementById('s').textContent = q.get('s') ?? '';
+        document.getElementById('frame').src = `../dist/panel.html?preview=${q.get('view') ?? 'done'}&demo=${q.get('demo') ?? 'botfarm'}`;
+      }
+    </script>
+  </body>
+</html>

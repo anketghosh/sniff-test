@@ -33,6 +33,7 @@ src/
     layout.tsx                fonts (Fraunces, Bricolage Grotesque, Caveat), metadata
     globals.css               design tokens (light + dark), paper grain, helpers
     icon.svg                  favicon
+    privacy/page.tsx          privacy policy (site + extension)
     api/
       audit/route.ts          POST: link check, streams progress + result
       config/route.ts         GET: is a server Apify key configured?
@@ -43,14 +44,23 @@ src/
     ApifyKey.tsx              visitor key panel + localStorage store
     Results.tsx               report: trust meter, rating, dot grid, findings, charts
     ReviewList.tsx            filterable annotated review cards
-    ui.tsx                    TrustMeter, Stars, Squiggle, verdict + severity styles
+    ui.tsx                    TrustMeter, Stars, Logo, Wordmark, verdict + severity styles
   lib/
     analysis.ts               the scoring engine (see HOW-IT-WORKS.md)
     apify.ts                  Apify client, URL validation (server only)
     importers.ts              CSV / JSON / Apify export / Google Maps text parsers
     demo.ts                   seeded demo scenarios
     types.ts                  shared types
+extension/                    Chrome extension (see extension/README.md)
+  manifest.json               MV3: activeTab, scripting, sidePanel, storage; no host permissions
+  build.mjs                   esbuild + Tailwind CLI → extension/dist, optional Web Store zip
+  src/background.ts           toolbar click → open side panel, inject reader into that tab
+  src/reader.ts               runs in the Maps tab: loads and reads review cards, draws marks
+  src/panel/                  React side panel, reuses Results/ReviewList/ui and analysis.ts
+  store/                      Web Store screenshots and the frame page that renders them
 ```
+
+The extension imports `src/lib` and `src/components` directly, so the website and the extension always score reviews the same way. Its panel compiles `src/app/globals.css` with the Tailwind CLI and bundled fonts instead of `next/font`.
 
 ## API reference
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BadgeCheck, MessageSquareReply, Search } from 'lucide-react';
+import { BadgeCheck, LocateFixed, MessageSquareReply, Search } from 'lucide-react';
 import { FLAG_LABELS } from '@/lib/analysis';
 import type { AnalyzedReview, AuditResult, FlagKey } from '@/lib/types';
 import { Stars } from './ui';
@@ -16,7 +16,7 @@ function formatDate(r: AnalyzedReview) {
   return r.relativeDate ?? '';
 }
 
-export function ReviewList({ result }: { result: AuditResult }) {
+export function ReviewList({ result, onLocate }: { result: AuditResult; onLocate?: (reviewId: string) => void }) {
   const [filter, setFilter] = useState<Filter>(result.flaggedCount ? 'suspicious' : 'all');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
@@ -81,7 +81,7 @@ export function ReviewList({ result }: { result: AuditResult }) {
       ) : (
         <ul className="mt-5 grid gap-4 lg:grid-cols-2">
           {visible.slice(0, limit).map((r, i) => (
-            <ReviewCard key={r.id} review={r} tilt={i % 3 === 1} />
+            <ReviewCard key={r.id} review={r} tilt={i % 3 === 1} onLocate={onLocate} />
           ))}
         </ul>
       )}
@@ -99,7 +99,7 @@ export function ReviewList({ result }: { result: AuditResult }) {
   );
 }
 
-function ReviewCard({ review: r, tilt }: { review: AnalyzedReview; tilt: boolean }) {
+function ReviewCard({ review: r, tilt, onLocate }: { review: AnalyzedReview; tilt: boolean; onLocate?: (reviewId: string) => void }) {
   const [open, setOpen] = useState(false);
   const long = r.text.length > 240;
   const stamp = r.suspicion >= 0.7 ? { text: 'very sus', cls: 'text-bad border-bad' } : r.flagged ? { text: 'sus', cls: 'text-warn border-warn' } : null;
@@ -141,6 +141,14 @@ function ReviewCard({ review: r, tilt }: { review: AnalyzedReview; tilt: boolean
           <span className="inline-flex items-center gap-1">
             <MessageSquareReply className="h-3.5 w-3.5" /> owner replied
           </span>
+        )}
+        {onLocate && (
+          <button
+            onClick={() => onLocate(r.id)}
+            className="inline-flex items-center gap-1 font-semibold text-brand underline-offset-4 hover:underline"
+          >
+            <LocateFixed className="h-3.5 w-3.5" /> show on Maps
+          </button>
         )}
       </div>
 

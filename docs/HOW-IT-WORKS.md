@@ -25,6 +25,13 @@ Reviews with exact dates are bucketed **per day** (or **per week** if the sample
 - Z-score ≥ 3.5,
 - there are at least 5 buckets and at least 15 dated reviews (60% or more of the sample).
 
+Google Maps itself only shows **relative dates** ("3 months ago"), which is all the Chrome extension and copied text have. When there aren't enough exact dates but at least 30 reviews from the past year carry a relative date, those reviews are bucketed **per month**, counting back from today. Months are coarse, so a month counts as a spike when:
+- count ≥ max(8, 3 × the average month),
+- Z-score ≥ 2.5,
+- there are at least 6 months in the sample.
+
+The report labels these spikes "around Oct 2026", because the dates are approximate.
+
 ## 2. The four checks (0–100, higher = more trustworthy)
 
 | Check | Weight | Formula (simplified) |
@@ -39,7 +46,7 @@ Reviews with exact dates are bucketed **per day** (or **per week** if the sample
 - *Perfect penalty*: with 20+ ratings and ≥ 95% 5★, up to 25 points.
 - *Shift penalty*: if removing suspicious reviews moves the average by ≥ 0.2★, `40 × |shift|`, capped at 40.
 
-A check is **skipped** when the data can't support it (for example, pasted reviews have no exact dates, so there's no posting-pattern check). The remaining weights are rescaled to add up to 100%.
+A check is **skipped** when the data can't support it (for example, a CSV without dates, or fewer than 30 dated reviews, gets no posting-pattern check). The remaining weights are rescaled to add up to 100%.
 
 ## 3. The headline numbers
 

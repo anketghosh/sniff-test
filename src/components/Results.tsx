@@ -9,9 +9,20 @@ const SOURCE_LABEL: Record<AuditResult['source'], string> = {
   apify: 'live from Google Maps',
   import: 'from your reviews',
   demo: 'example data',
+  extension: 'from the page you’re on',
 };
 
-export function Results({ result, cached, warnings }: { result: AuditResult; cached: boolean; warnings: string[] }) {
+export function Results({
+  result,
+  cached,
+  warnings,
+  onLocate,
+}: {
+  result: AuditResult;
+  cached: boolean;
+  warnings: string[];
+  onLocate?: (reviewId: string) => void; // extension: scroll the review into view on Google Maps
+}) {
   const v = VERDICT_META[result.verdict];
   const { place } = result;
   const before = place.statedRating ?? result.sampleRating;
@@ -172,7 +183,7 @@ export function Results({ result, cached, warnings }: { result: AuditResult; cac
         <Timeline result={result} />
       </div>
 
-      <ReviewList result={result} />
+      <ReviewList result={result} onLocate={onLocate} />
 
       <p className="font-hand px-1 text-center text-xl text-muted">
         remember: these are clues, not convictions. A flagged review can be real, and a clean score isn’t a guarantee.
@@ -234,16 +245,19 @@ function StarChart({ result }: { result: AuditResult }) {
 
 function Timeline({ result }: { result: AuditResult }) {
   const tl = result.timeline;
-  const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const fmt = (iso: string) =>
+    tl?.unit === 'month'
+      ? new Date(Date.parse(iso) + 15 * 86_400_000).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })
+      : new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const peak = tl?.buckets.filter((b) => b.burst).sort((a, b) => b.count - a.count)[0];
   return (
     <div className="border-t border-dashed border-line p-7 lg:border-t-0 lg:border-l">
       <div className="flex items-baseline justify-between">
         <h3 className="font-display text-xl font-medium">When reviews arrived</h3>
-        {tl && <span className="font-hand text-lg text-muted">per {tl.unit}</span>}
+        {tl && <span className="font-hand text-lg text-muted">per {tl.unit}{tl.unit === 'month' ? ', roughly' : ''}</span>}
       </div>
       {!tl || tl.buckets.length < 2 ? (
-        <p className="mt-3 text-sm text-muted">Exact review dates aren’t available for this data.</p>
+        <p className="mt-3 text-sm text-muted">Not enough review dates in this data to draw a timeline.</p>
       ) : (
         <>
           <div className="relative mt-5 flex h-32 items-end gap-px" role="img" aria-label="Number of reviews over time">
