@@ -1,6 +1,6 @@
 # Accounts and billing (Chrome extension)
 
-The extension needs a Google sign-in. Every user gets **10 free scans**; after that they buy **Pro** (unlimited, fair use 50 scans a day) or a **scan pack** (20–500 scans that never expire). Prices are in USD or INR, and the user picks the currency.
+The extension needs a Google sign-in. Every user gets **10 free scans**; after that they buy **Pro** (unlimited, fair use 50 scans a day) or a **scan pack** (at least 100 scans, then any size up to 1,000 in steps of 50; 50¢ or ₹10 a scan, 10% off from 250 and 20% off from 500; never expire). Prices are in USD or INR, and the user picks the currency.
 
 ```
 extension ── Google sign-in (Supabase Auth) ──► access token

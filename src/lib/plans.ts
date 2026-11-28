@@ -15,13 +15,13 @@ export const PLAN_PRICES: Record<Currency, Record<Interval, number>> = {
 
 // Scan packs: the buyer picks how many scans; bigger packs cost less per scan. Credits never expire.
 export const PACK = {
-  min: 20,
-  max: 500,
-  step: 10,
-  perScan: { USD: 5, INR: 100 } as Record<Currency, number>, // 5¢ / ₹1 per scan before discounts
+  min: 100, // smallest pack; above that the buyer picks any size
+  max: 1000,
+  step: 50,
+  perScan: { USD: 50, INR: 1000 } as Record<Currency, number>, // 50¢ / ₹10 per scan before discounts
   discounts: [
-    { from: 250, off: 0.25 },
-    { from: 100, off: 0.15 },
+    { from: 500, off: 0.2 },
+    { from: 250, off: 0.1 },
   ],
 };
 
