@@ -129,7 +129,8 @@ function memoryStore(): Store {
 // ---------- Supabase ----------
 
 function supabaseStore(url: string, key: string): Store {
-  const headers = { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' };
+  // Legacy service_role keys are JWTs and also go in Authorization; new sb_secret_ keys only need apikey.
+  const headers: Record<string, string> = { apikey: key, 'content-type': 'application/json', ...(key.startsWith('eyJ') ? { authorization: `Bearer ${key}` } : {}) };
   const call = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
     const res = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...headers, ...init.headers }, cache: 'no-store' });
     if (!res.ok) throw new Error(`Database error ${res.status}: ${(await res.text()).slice(0, 200)}`);
